@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .ink { stroke: #3a322c; }
+    @media (prefers-color-scheme: dark) {
+      .ink { stroke: #f7f4ec; }
+    }
+  </style>
+  <path class="ink" d="M22.5 8.5A10 10 0 1 0 22.5 23.5" fill="none" stroke-linecap="round" stroke-width="2.5" />
+  <circle cx="16" cy="4" fill="#a8613c" r="2" />
+  <line class="ink" stroke-linecap="round" stroke-width="2.5" x1="6" x2="26" y1="28" y2="28" />
+</svg>

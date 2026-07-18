@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.netlify/
+.tmp/
+.env
+.env.local
+CLAUDE.local.md
+.claude/settings.local.json
