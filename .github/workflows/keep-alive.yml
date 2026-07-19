@@ -1,9 +1,5 @@
 name: Supabase Keep Alive
 
-# Darmowy projekt Supabase pauzuje sie po tygodniu bez aktywnosci API.
-# Ping co 2 dni utrzymuje projekt przy zyciu; failure = mail z GitHuba (darmowy monitoring).
-# Wymaga sekretow repo: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY.
-
 on:
   schedule:
     - cron: '0 8 */2 * *'
@@ -13,14 +9,6 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase REST
-        run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" \
-            "${{ secrets.VITE_SUPABASE_URL }}/rest/v1/" \
-            -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.VITE_SUPABASE_ANON_KEY }}")
-          echo "REST status: $code"
-          [ "$code" -ge 200 ] && [ "$code" -lt 300 ]
       - name: Ping Supabase Auth
         run: |
           code=$(curl -s -o /dev/null -w "%{http_code}" \
