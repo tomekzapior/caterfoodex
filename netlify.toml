@@ -1,0 +1,26 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Aplikacja jednostronicowa: każdy adres bez pliku otwiera index.html.
+# Limit żądań z jednego adresu IP (60 na minutę): pierwsza wizyta to 6-7 żądań,
+# a bot pobierający stronę albo jej pliki w pętli dostaje krótki błąd 429. Limit obejmuje
+# też istniejące pliki, np. /assets (sprawdzone na szkicu Netlify 22.12.2026).
+# Limit działa tylko w netlify.toml.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  [redirects.rate_limit]
+    window_limit = 60
+    window_size = 60
+    aggregate_by = ["ip", "domain"]
+
+[[headers]]
+  for = "/assets/*"
+
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

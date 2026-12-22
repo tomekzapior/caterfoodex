@@ -1,0 +1,36 @@
+name: Supabase Keep Alive
+
+# Darmowy projekt Supabase pauzuje sie po tygodniu bez aktywnosci API.
+# Ping co 2 dni utrzymuje projekt przy zyciu; failure = mail z GitHuba (darmowy monitoring).
+# Backend ma anon odcietego od tabel (RLS + granty), wiec kazdy request REST z anon keyem
+# konczy sie 401 (permission denied). Zywotnosc sprawdzamy przez /auth/v1/health: z anon
+# apikey zwraca 200 i dotyka gatewaya projektu, co resetuje licznik inaktywnosci.
+# Wymaga sekretow repo: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY.
+
+on:
+  schedule:
+    - cron: '0 8 */2 * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase Auth
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "${{ secrets.VITE_SUPABASE_URL }}/auth/v1/health" \
+            -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY }}")
+          echo "Auth status: $code"
+          [ "$code" -ge 200 ] && [ "$code" -lt 300 ]
+
+      # GitHub wyłącza harmonogram po 60 dniach bez zmian w publicznym repo.
+      # Ponowne włączenie przez API zeruje ten licznik.
+      - name: Keep the schedule enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/keep-alive.yml/enable"

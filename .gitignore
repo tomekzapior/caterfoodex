@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.netlify/
+.tmp/
+.env
+.env.local
+.DS_Store
+supabase/.temp/
+
+# Dokumenty robocze zostają lokalnie. Publiczne są tylko pliki wymienione niżej.
+docs/*
+!docs/prd.md
+!docs/design-guide.md
+!docs/supabase-guide.md
+!docs/metrics-dashboard.md
+!docs/security-rate-limit.md
+!docs/seed-demo.sql
+!docs/screens/
+docs/screens/*
+!docs/screens/dashboard.jpg
+!docs/screens/assistant.jpg
+!docs/screens/order-pricing.jpg
+!docs/screens/kitchen.jpg
+!docs/screens/report.jpg
+!docs/screens/offer.jpg

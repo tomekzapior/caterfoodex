@@ -1,0 +1,656 @@
+@import "tailwindcss";
+@import "@fontsource/young-serif/400.css";
+@import "@fontsource-variable/schibsted-grotesk/index.css";
+
+/* Cyfry o równej szerokości wyjęte z kroju Schibsted Grotesk. Sam wariant tabelaryczny
+   kroju poszerza też przecinek, kropkę i dwukropek, więc kwoty i godziny dostawały odstępy. */
+@font-face {
+  font-family: "CaterFoodex Digits";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/caterfoodex-digits-400.otf") format("opentype");
+  unicode-range: U+30-39;
+}
+
+@font-face {
+  font-family: "CaterFoodex Digits";
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/caterfoodex-digits-500.otf") format("opentype");
+  unicode-range: U+30-39;
+}
+
+@font-face {
+  font-family: "CaterFoodex Digits";
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/caterfoodex-digits-600.otf") format("opentype");
+  unicode-range: U+30-39;
+}
+
+@font-face {
+  font-family: "CaterFoodex Digits";
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/caterfoodex-digits-700.otf") format("opentype");
+  unicode-range: U+30-39;
+}
+
+@theme {
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1920px;
+
+  /* Szerokość obszaru treści (nie okna): od niej zależy układ raportu i ukrywanie kolumn,
+     bo pasek boczny można zwinąć. Użycie: @duo:grid-cols-2, @desk:grid-cols-4. */
+  --container-duo: 44rem;
+  --container-desk: 70rem;
+
+  --font-display: "Young Serif", Georgia, serif;
+  --font-sans: "Schibsted Grotesk Variable", system-ui, "Segoe UI", sans-serif;
+
+  --color-bg: oklch(0.962 0.008 158);
+  --color-surface: oklch(0.994 0.003 158);
+  --color-sunken: oklch(0.938 0.011 158);
+  --color-ink: oklch(0.24 0.022 165);
+  --color-ink-muted: oklch(0.42 0.02 165);
+  --color-ink-faint: oklch(0.52 0.018 165);
+  --color-line: oklch(0.885 0.012 158);
+
+  --color-rail: oklch(0.265 0.038 165);
+  --color-rail-raised: oklch(0.335 0.045 165);
+  --color-rail-line: oklch(0.345 0.04 165);
+  --color-rail-ink: oklch(0.965 0.012 150);
+  --color-rail-muted: oklch(0.8 0.03 160);
+
+  --color-pine: oklch(0.4 0.06 165);
+  --color-pine-soft: oklch(0.8 0.045 165);
+  --color-pine-deep: oklch(0.33 0.055 165);
+  --color-pine-tint: oklch(0.94 0.022 160);
+  --color-pine-line: oklch(0.78 0.04 162);
+  --color-on-pine: oklch(0.985 0.006 160);
+  --color-slate: oklch(0.5 0.065 240);
+
+  --color-copper: oklch(0.55 0.12 45);
+  --color-copper-bright: oklch(0.76 0.11 55);
+
+  --color-olive-tint: oklch(0.94 0.035 140);
+  --color-olive-text: oklch(0.42 0.09 140);
+  --color-amber-tint: oklch(0.95 0.045 80);
+  --color-amber-text: oklch(0.46 0.10 70);
+  --color-brick-tint: oklch(0.94 0.030 30);
+  --color-brick-text: oklch(0.45 0.14 30);
+  --color-info-tint: oklch(0.94 0.025 255);
+  --color-info-text: oklch(0.42 0.09 255);
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    /* Od około 1664 px szerokości interfejs rośnie razem z oknem, o ile okno jest dość wysokie. */
+    font-size: clamp(100%, min(calc(100vw / 104), calc(100vh / 50)), 250%);
+    scrollbar-gutter: stable;
+    overscroll-behavior: none;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  dialog::backdrop {
+    background-color: oklch(0.24 0.03 165 / 0.5);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  body {
+    overscroll-behavior: none;
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Strzałki w polach liczbowych (Safari pokazuje je zawsze): odstęp od liczby. */
+input[type="number"]::-webkit-inner-spin-button {
+  margin-inline-start: 0.375rem;
+}
+
+/* Autofill Chrome: bez niebieskiego tła, kolory z palety. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset;
+  -webkit-text-fill-color: var(--color-ink);
+  caret-color: var(--color-ink);
+}
+
+/* Paski przewijania w całej aplikacji: cienkie, zielone, bez tła pod suwakiem. */
+::-webkit-scrollbar {
+  width: 0.625rem;
+  height: 0.625rem;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-track {
+  margin: 0.25rem;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 0.1875rem solid transparent;
+  border-radius: 999px;
+  background-color: color-mix(in oklch, var(--color-pine) 55%, transparent);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  border-width: 0.125rem;
+  background-color: var(--color-pine);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: color-mix(in oklch, var(--color-pine) 55%, transparent) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+/* Przyciski: lekkie wciśnięcie i fala od miejsca kliknięcia (pozycję ustawia src/main.tsx). */
+@layer components {
+  .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      color 150ms ease-out,
+      box-shadow 150ms ease-out,
+      transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: var(--press-y, 50%);
+    left: var(--press-x, 50%);
+    width: 240%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: var(--btn-ripple, currentColor);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(1);
+    transition:
+      transform 520ms cubic-bezier(0.2, 0.7, 0.3, 1),
+      opacity 650ms ease-out;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .btn:active:not(:disabled)::after {
+    opacity: 0.2;
+    transform: translate(-50%, -50%) scale(0);
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn,
+    .btn::after {
+      transition: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: none;
+    }
+
+    .btn::after {
+      display: none;
+    }
+  }
+}
+
+/* Obszar z tabelą albo listą: przewija się w środku, nagłówek tabeli zostaje na górze. */
+.scroll-area {
+  overflow: auto;
+}
+
+/* Bez sprężynowania ekranu w Safari: przewijanie kończy się na krawędzi i nie przechodzi na stronę. */
+.scroll-area,
+.overflow-auto,
+.overflow-y-auto,
+.overflow-x-auto {
+  overscroll-behavior: none;
+}
+
+.scroll-area thead th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background-color: var(--color-surface);
+  box-shadow: inset 0 -1px 0 var(--color-line);
+}
+
+/* Ekran na wysokość okna: przewija się tabela, a nie cała strona. */
+@media (min-width: 1024px) {
+  .page-fit {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 3.5rem);
+    min-height: 34rem;
+  }
+
+  .page-fit .scroll-area {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .page-fit-fill {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+}
+
+.tabular-nums {
+  font-family: "CaterFoodex Digits", var(--font-sans);
+  font-variant-numeric: normal;
+}
+
+.offer-page {
+  min-height: 100vh;
+  padding-bottom: 3rem;
+  background-color: var(--color-bg);
+}
+
+.offer-actions {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  border-bottom: 1px solid var(--color-line);
+  background-color: var(--color-surface);
+}
+
+.offer-sheet {
+  width: min(calc(100% - 2rem), 52rem);
+  margin: 2rem auto 0;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  box-shadow:
+    0 1px 2px oklch(0.25 0.015 50 / 0.06),
+    0 1px 3px oklch(0.25 0.015 50 / 0.04);
+}
+
+.offer-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.offer-heading-rule {
+  height: 2px;
+  margin-top: 1.5rem;
+  background-color: var(--color-copper);
+}
+
+.offer-cancelled {
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in oklch, var(--color-brick-text) 28%, transparent);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-brick-tint);
+  color: var(--color-brick-text);
+}
+
+.offer-details-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 2rem;
+  padding: 2rem 0;
+}
+
+.offer-section-label {
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.offer-event-block {
+  padding-left: 2rem;
+  border-left: 1px solid var(--color-line);
+}
+
+.offer-items-section {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.offer-items {
+  font-size: 0.875rem;
+}
+
+.offer-items th,
+.offer-items td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+}
+
+.offer-items thead th {
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.offer-items thead th:first-child,
+.offer-items tbody th:first-child,
+.offer-items tbody td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.offer-items thead th:last-child,
+.offer-items tbody td:last-child {
+  padding-right: 0;
+}
+
+.offer-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.72fr);
+  align-items: start;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.offer-demo-note {
+  margin-top: 2rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
+.offer-summary {
+  display: grid;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+}
+
+.offer-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.offer-summary dt {
+  color: var(--color-ink-muted);
+}
+
+.offer-summary dd {
+  color: var(--color-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.offer-summary .offer-summary-total {
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--color-copper);
+  font-size: 1rem;
+}
+
+.offer-summary .offer-summary-total dt,
+.offer-summary .offer-summary-total dd {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+@media (max-width: 639px) {
+  .offer-page {
+    padding-bottom: 1rem;
+  }
+
+  .offer-sheet {
+    width: calc(100% - 1rem);
+    margin-top: 0.5rem;
+    padding: 1.25rem;
+  }
+
+  .offer-heading,
+  .offer-footer {
+    grid-template-columns: 1fr;
+  }
+
+  .offer-heading {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .offer-details-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .offer-event-block {
+    padding-top: 1.5rem;
+    padding-left: 0;
+    border-top: 1px solid var(--color-line);
+    border-left: 0;
+  }
+
+  .offer-items-section .overflow-x-auto {
+    overflow: visible;
+  }
+
+  .offer-items {
+    min-width: 0;
+  }
+
+  .offer-items thead {
+    display: none;
+  }
+
+  .offer-items tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .offer-items tbody tr {
+    display: block;
+    padding: 0.875rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+  }
+
+  .offer-items tbody th {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.375rem;
+    padding: 0 0 0.625rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .offer-items tbody td[data-label] {
+    display: flex;
+    width: 100%;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.375rem 0 0;
+    border-bottom: 0;
+    text-align: right;
+  }
+
+  .offer-items tbody td[data-label]::before {
+    content: attr(data-label);
+    color: var(--color-ink-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .offer-items tbody .offer-items-empty {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0;
+    border-bottom: 0;
+  }
+}
+
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    min-width: 0;
+    min-height: auto;
+    background: #fffdfa !important;
+  }
+
+  body {
+    color: #3a322c;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .offer-page {
+    min-height: auto;
+    padding: 0;
+    background: #fffdfa !important;
+  }
+
+  .offer-actions {
+    display: none !important;
+  }
+
+  .offer-sheet {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #fffdfa !important;
+    box-shadow: none;
+  }
+
+  .offer-items-section .overflow-x-auto {
+    overflow: visible;
+  }
+
+  .offer-items {
+    display: table;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .offer-items thead {
+    display: table-header-group;
+  }
+
+  .offer-items tbody {
+    display: table-row-group;
+  }
+
+  .offer-items tbody tr {
+    display: table-row;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .offer-items tbody th,
+  .offer-items tbody td[data-label],
+  .offer-items tbody .offer-items-empty {
+    display: table-cell;
+    width: auto;
+    margin: 0;
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .offer-items tbody td[data-label]::before {
+    content: none;
+  }
+
+  /* Skrajne komórki bez odstępu, żeby kwoty stały równo z nagłówkiem i podsumowaniem. */
+  .offer-items tbody th:first-child {
+    padding-left: 0;
+  }
+
+  .offer-items tbody td[data-label]:last-child {
+    padding-right: 0;
+  }
+
+  .offer-items tr,
+  .offer-client-block,
+  .offer-event-block,
+  .offer-footer,
+  .offer-summary,
+  .offer-summary > div {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
